@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101116">
+    <title>Pulsecut — Music Video Studio</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Pulsecut home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>pulsecut<span class="brand-dot">.</span></span>
+      </a>
+      <div class="topbar-center"><span class="save-indicator"></span><span id="projectStatus">Your studio is ready</span></div>
+      <div class="topbar-actions">
+        <button id="newProjectButton" class="button button-quiet" type="button">New project</button>
+        <button id="exportButton" class="button button-primary" type="button"><span aria-hidden="true">↗</span> Export video</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="side-heading">YOUR PROJECT</div>
+        <label class="project-name-label" for="projectName">Project name</label>
+        <input id="projectName" class="project-name-input" type="text" value="Untitled music video" maxlength="60">
+
+        <div class="side-heading assets-heading">MEDIA</div>
+        <label class="upload-card" for="videoFile">
+          <span class="upload-icon video-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="10.5" height="12" rx="2"></rect><path d="m13 8 4.5-2v8L13 12"></path></svg></span>
+          <span class="upload-copy"><strong>Footage</strong><small id="videoFileName">Add a video or photo</small></span>
+          <span class="upload-add" aria-hidden="true">＋</span>
+        </label>
+        <input class="visually-hidden" id="videoFile" type="file" accept="video/*,image/*">
+
+        <label class="upload-card" for="audioFile">
+          <span class="upload-icon audio-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M12.5 3.5v10a2.5 2.5 0 1 1-1.5-2.3V6l6-1.5v8a2.5 2.5 0 1 1-1.5-2.3V3.5z"></path></svg></span>
+          <span class="upload-copy"><strong>Music track</strong><small id="audioFileName">Add a song or audio</small></span>
+          <span class="upload-add" aria-hidden="true">＋</span>
+        </label>
+        <input class="visually-hidden" id="audioFile" type="file" accept="audio/*">
+
+        <div class="sidebar-tip">
+          <span aria-hidden="true">✦</span>
+          <p><strong>Make it yours</strong><br>Bring in your own footage and music. Your files stay on this device.</p>
+        </div>
+        <div class="sidebar-footer"><span class="online-dot"></span> Local editing · No uploads</div>
+      </aside>
+
+      <section class="editor">
+        <div class="editor-toolbar">
+          <div class="tool-group">
+            <span class="toolbar-label">CANVAS</span>
+            <span class="canvas-badge">1:1 <span>Square</span></span>
+          </div>
+          <div class="toolbar-right">
+            <span class="toolbar-label">PREVIEW</span>
+            <span class="quality-dot"></span><span id="previewQuality">Ready</span>
+          </div>
+        </div>
+
+        <div class="preview-zone">
+          <div class="preview-frame">
+            <canvas id="previewCanvas" width="720" height="720" aria-label="Square music video preview"></canvas>
+            <video id="sourceVideo" playsinline preload="metadata"></video>
+            <img id="sourceImage" alt="">
+            <audio id="sourceAudio" preload="metadata"></audio>
+            <div class="preview-overlay" id="previewOverlay">
+              <span class="preview-brand-mark" aria-hidden="true">◈</span>
+              <span class="preview-eyebrow">YOUR NEXT MUSIC VIDEO</span>
+              <strong>Make it<br><em>move.</em></strong>
+              <span class="preview-subtitle">Add your footage and soundtrack to begin</span>
+              <div class="preview-wave" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+            <div class="canvas-label"><span class="live-dot"></span> LIVE PREVIEW</div>
+          </div>
+          <div class="preview-caption"><span>Square canvas</span><span>Crop adjusts to fill</span></div>
+        </div>
+
+        <section class="timeline-panel" aria-label="Timeline and playback controls">
+          <div class="transport">
+            <div class="transport-left">
+              <button id="playButton" class="play-button" type="button" aria-label="Play preview"><span id="playIcon">▶</span></button>
+              <span class="time-display"><span id="currentTime">00:00</span><span class="time-slash"> / </span><span id="durationTime">00:00</span></span>
+            </div>
+            <div class="transport-right">
+              <button id="restartButton" class="icon-button" type="button" aria-label="Return to start">↶</button>
+              <span class="timeline-resolution">1:1</span>
+            </div>
+          </div>
+          <input id="scrubber" class="scrubber" type="range" min="0" max="1000" value="0" aria-label="Seek through timeline">
+          <div class="track-list">
+            <div class="track-row">
+              <div class="track-label"><span class="track-symbol footage-symbol">▣</span><span>Footage</span></div>
+              <div class="track-lane"><div id="videoTrack" class="clip clip-video"><span id="videoTrackLabel">Add video footage</span><i class="clip-grip"></i></div></div>
+            </div>
+            <div class="track-row">
+              <div class="track-label"><span class="track-symbol music-symbol">♫</span><span>Music</span></div>
+              <div class="track-lane"><div id="audioTrack" class="clip clip-audio"><span id="audioTrackLabel">Add a music track</span><i class="waveform" aria-hidden="true"></i></div></div>
+            </div>
+          </div>
+          <div class="trim-controls">
+            <span class="trim-label">TRIM</span>
+            <label>Start <input id="trimStart" type="number" min="0" step="0.1" value="0" aria-label="Trim start time"> <span>sec</span></label>
+            <span class="trim-separator">—</span>
+            <label>End <input id="trimEnd" type="number" min="0" step="0.1" value="0" aria-label="Trim end time"> <span>sec</span></label>
+            <span class="trim-hint">Set the section you want to export</span>
+          </div>
+        </section>
+      </section>
+
+      <aside class="inspector">
+        <div class="inspector-tabs"><span class="inspector-tab active">Audio</span><span class="inspector-tab-muted">Adjust</span></div>
+        <div class="inspector-content">
+          <div class="section-title-row"><div><h1>Sound studio</h1><p>Shape your soundtrack</p></div><span class="sound-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M12.5 3.5v10a2.5 2.5 0 1 1-1.5-2.3V6l6-1.5v8a2.5 2.5 0 1 1-1.5-2.3V3.5z"></path></svg></span></div>
+
+          <section class="audio-section">
+            <div class="control-heading"><div><h2>Music volume</h2><p>Set the level of your track</p></div><span id="musicVolumeValue" class="value-chip">80%</span></div>
+            <input id="musicVolume" class="range-control accent-range" type="range" min="0" max="100" value="80" aria-label="Music volume">
+          </section>
+
+          <section class="audio-section eq-section">
+            <div class="control-heading"><div><h2>Equalizer</h2><p>Bring every frequency to life</p></div><button id="resetEqButton" class="text-button" type="button">Reset</button></div>
+            <div class="eq-presets" role="group" aria-label="Equalizer presets">
+              <button class="preset-button active" data-preset="balanced" type="button">Balanced</button>
+              <button class="preset-button" data-preset="vocal" type="button">Vocal</button>
+              <button class="preset-button" data-preset="dance" type="button">Dance</button>
+              <button class="preset-button power-preset" data-preset="power" type="button"><svg aria-hidden="true" viewBox="0 0 12 16"><path d="M7.2 1 2.4 8h3.2L4.8 15l4.8-7H6.4z" /></svg> Power</button>
+            </div>
+            <div class="eq-sliders">
+              <label class="eq-band"><span class="eq-db" id="eqValue0">0</span><input class="eq-range" data-band="0" type="range" min="-12" max="12" value="0" aria-label="60 hertz equalizer"><span>60</span></label>
+              <label class="eq-band"><span class="eq-db" id="eqValue1">0</span><input class="eq-range" data-band="1" type="range" min="-12" max="12" value="0" aria-label="250 hertz equalizer"><span>250</span></label>
+              <label class="eq-band"><span class="eq-db" id="eqValue2">0</span><input class="eq-range" data-band="2" type="range" min="-12" max="12" value="0" aria-label="1 kilohertz equalizer"><span>1k</span></label>
+              <label class="eq-band"><span class="eq-db" id="eqValue3">0</span><input class="eq-range" data-band="3" type="range" min="-12" max="12" value="0" aria-label="4 kilohertz equalizer"><span>4k</span></label>
+              <label class="eq-band"><span class="eq-db" id="eqValue4">0</span><input class="eq-range" data-band="4" type="range" min="-12" max="12" value="0" aria-label="12 kilohertz equalizer"><span>12k</span></label>
+            </div>
+            <div class="eq-scale"><span>−12 dB</span><span>0</span><span>+12 dB</span></div>
+          </section>
+
+          <section class="audio-section bass-section">
+            <div class="control-heading"><div><h2>Bass boost</h2><p>Give the low end more weight</p></div><span id="bassValue" class="value-chip bass-chip">+6 dB</span></div>
+            <div class="bass-control"><span class="bass-end">○</span><input id="bassBoost" class="range-control bass-range" type="range" min="0" max="24" value="6" aria-label="Bass boost"><span class="bass-end">◉</span></div>
+            <div class="bass-labels"><span>Natural</span><span>Heavy</span></div>
+          </section>
+
+          <section class="audio-section punch-section">
+            <div class="control-heading"><div><h2>Punch &amp; power</h2><p>Bring up the impact, tame the peaks</p></div><span id="punchValue" class="value-chip punch-chip">55%</span></div>
+            <div class="bass-control"><span class="punch-end">Soft</span><input id="punchControl" class="range-control punch-range" type="range" min="0" max="100" value="55" aria-label="Punch and power"><span class="punch-end">Power</span></div>
+            <div class="power-caption"><svg aria-hidden="true" viewBox="0 0 12 16"><path d="M7.2 1 2.4 8h3.2L4.8 15l4.8-7H6.4z" /></svg> Automatic peak protection is on</div>
+          </section>
+
+          <section class="audio-section footage-volume-section">
+            <div class="control-heading"><div><h2>Footage audio</h2><p>Original sound from your video</p></div><span id="footageVolumeValue" class="value-chip">35%</span></div>
+            <input id="footageVolume" class="range-control footage-range" type="range" min="0" max="100" value="35" aria-label="Footage audio volume">
+          </section>
+
+          <div class="audio-note"><span aria-hidden="true">ⓘ</span><span>EQ and bass are applied to your exported video too. Use headphones to fine-tune your mix.</span></div>
+        </div>
+      </aside>
+    </main>
+
+    <dialog id="exportDialog" class="export-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close export settings" value="cancel">×</button></form>
+      <div class="dialog-icon" aria-hidden="true">↗</div>
+      <h2>Export your video</h2>
+      <p class="dialog-description">Choose your square video quality. Your edit is rendered right in your browser.</p>
+      <label class="select-label" for="exportSize">VIDEO RESOLUTION</label>
+      <div class="select-wrap"><select id="exportSize"><option value="1200">1200 × 1200 · Maximum</option><option value="1080">1080 × 1080 · Full HD</option><option value="720">720 × 720 · Standard</option></select><span aria-hidden="true">⌄</span></div>
+      <div class="export-detail"><span>Format</span><strong>Web video · .webm</strong></div>
+      <div id="exportProgressWrap" class="export-progress-wrap" hidden><div class="export-progress-track"><i id="exportProgress"></i></div><p id="exportStatus">Preparing your video…</p></div>
+      <div class="dialog-actions"><button id="cancelExportButton" class="button button-quiet" type="button">Cancel</button><button id="startExportButton" class="button button-primary" type="button">Start export <span aria-hidden="true">→</span></button></div>
+    </dialog>
+    <dialog id="resultDialog" class="export-dialog result-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close sharing options" value="cancel">×</button></form>
+      <div class="dialog-icon result-icon" aria-hidden="true">✓</div>
+      <h2>Your video is ready</h2>
+      <p class="dialog-description">Your video has been downloaded. You can also share the file with compatible apps on this device.</p>
+      <div class="export-detail"><span>Export</span><strong id="resultFileName">music-video.webm</strong></div>
+      <p id="shareMessage" class="share-message"></p>
+      <div class="dialog-actions">
+        <button id="closeResultButton" class="button button-quiet" type="button">Close</button>
+        <button id="downloadAgainButton" class="button button-quiet" type="button">Download again</button>
+        <button id="shareVideoButton" class="button button-primary" type="button">Share video <span aria-hidden="true">↗</span></button>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
