@@ -232,6 +232,7 @@ button { color: inherit; }
   .topbar { height: auto; min-height: 60px; padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
   .topbar-center { order: 3; width: 100%; }
   .topbar-actions { gap: 6px; }
+  .topbar-actions .button { padding: 8px 7px; font-size: 10px; }
   .button { padding: 9px 10px; font-size: 11px; }
   .workspace { display: flex; flex-direction: column; }
   .sidebar { padding: 18px 14px; border-right: 0; border-bottom: 1px solid #252630; }

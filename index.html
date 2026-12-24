@@ -4,10 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101116">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pulsecut">
     <title>Pulsecut — Music Video Studio</title>
-    <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="styles.css?v=3">
-    <script src="app.js?v=3" defer></script>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="./icons/icon-180.png">
+    <link rel="stylesheet" href="./styles.css?v=4">
+    <script src="./app.js?v=4" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -17,6 +21,7 @@
       </a>
       <div class="topbar-center"><span class="save-indicator"></span><span id="projectStatus">Your studio is ready</span></div>
       <div class="topbar-actions">
+        <button id="installAppButton" class="button button-quiet" type="button">Install app</button>
         <button id="newProjectButton" class="button button-quiet" type="button">New project</button>
         <button id="exportButton" class="button button-primary" type="button"><span aria-hidden="true">↗</span> Export video</button>
       </div>

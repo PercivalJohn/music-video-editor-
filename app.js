@@ -663,6 +663,41 @@ function applyPreset(name) {
 document.querySelectorAll(".preset-button").forEach((button) => button.addEventListener("click", () => applyPreset(button.dataset.preset)));
 document.querySelector("#resetEqButton").addEventListener("click", () => applyPreset("balanced"));
 document.querySelector("#projectName").addEventListener("input", () => updateProjectStatus("Project name updated"));
+const installAppButton = document.querySelector("#installAppButton");
+let installPrompt = null;
+
+if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+  installAppButton.hidden = true;
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+});
+
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  installAppButton.hidden = true;
+  showToast("Pulsecut was installed.");
+});
+
+installAppButton.addEventListener("click", async () => {
+  if (!installPrompt) {
+    showToast("Use your browser menu and choose Install app or Add to Home Screen.");
+    return;
+  }
+  await installPrompt.prompt();
+  const { outcome } = await installPrompt.userChoice;
+  installPrompt = null;
+  if (outcome === "accepted") showToast("Pulsecut is installing.");
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+    console.error("Could not register the offline app worker:", error);
+  });
+}
+
 document.querySelector(".brand").addEventListener("click", (event) => {
   event.preventDefault();
   window.scrollTo({ top: 0, behavior: "smooth" });

@@ -4,7 +4,9 @@ Pulsecut is a small, local-first music-video editor that runs in a modern deskto
 
 ## Run it
 
-Open `index.html` in a current desktop browser. No install or account is required. For the most reliable media playback and export, serve this folder from a local web server and use Chrome or Edge.
+Serve this folder from a local web server, or host it over HTTPS. Service workers and app installation require a secure context, so opening `index.html` directly from disk does not enable install or offline support. For example, run `python3 -m http.server` in this folder and open `http://localhost:8000` in a current browser.
+
+In Chrome or Edge, choose **Install app** in Pulsecut or the browser menu. On iPhone and iPad, use the browser's **Add to Home Screen** action. After the first online visit, the app shell is available offline; media files and project edits remain local to the current browser session.
 
 ## Edit and export
 
