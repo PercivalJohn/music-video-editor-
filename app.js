@@ -390,7 +390,10 @@ function downloadVideoFile(file) {
   const link = document.createElement("a");
   link.href = url;
   link.download = file.name;
+  link.style.display = "none";
+  document.body.appendChild(link);
   link.click();
+  link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
@@ -486,6 +489,7 @@ async function startExport() {
       document.querySelector("#exportStatus").textContent = "No video data was recorded. Try exporting again.";
       showToast("The export did not contain video data.");
     }
+    if (dialog.open) dialog.close();
     state.canvasStream?.getTracks().forEach((track) => track.stop());
     state.canvasStream = null;
     state.exportStream = null;
@@ -499,6 +503,7 @@ async function startExport() {
   document.querySelector("#exportStatus").textContent = "Rendering your video…";
   document.querySelector("#exportProgress").style.width = "2%";
   state.recorder.start(500);
+  pausePlayback();
   seekTo(start);
   state.exportTimer = setInterval(() => {
     const current = getCurrentTime();
@@ -511,7 +516,6 @@ async function startExport() {
     if (state.audioUrl) playback.push(audio.play());
     if (state.imageUrl && !state.audioUrl) startPhotoPlayback();
     await Promise.all(playback);
-    dialog.close();
   } catch (error) {
     console.error("Could not play media for export:", error);
     finishExport();
@@ -532,6 +536,9 @@ function resetProject() {
   if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
   if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
   if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+  canvas.width = 720;
+  canvas.height = 720;
+  state.exportedFile = null;
   state.videoUrl = null;
   state.imageUrl = null;
   state.audioUrl = null;
@@ -549,6 +556,16 @@ function resetProject() {
   document.querySelector("#projectName").value = "Untitled music video";
   trimStart.value = "0";
   trimEnd.value = "0";
+  document.querySelector("#musicVolume").value = "80";
+  document.querySelector("#footageVolume").value = "35";
+  document.querySelector("#bassBoost").value = "6";
+  document.querySelector("#punchControl").value = "55";
+  document.querySelector("#musicVolumeValue").textContent = "80%";
+  document.querySelector("#footageVolumeValue").textContent = "35%";
+  document.querySelector("#bassValue").textContent = "+6 dB";
+  document.querySelector("#punchValue").textContent = "55%";
+  for (const input of document.querySelectorAll(".range-control")) setRangeFill(input);
+  applyPreset("balanced");
   showPreviewState();
   updateDuration();
   seekTo(0);
@@ -645,7 +662,11 @@ function applyPreset(name) {
 
 document.querySelectorAll(".preset-button").forEach((button) => button.addEventListener("click", () => applyPreset(button.dataset.preset)));
 document.querySelector("#resetEqButton").addEventListener("click", () => applyPreset("balanced"));
-document.querySelector("#projectName").addEventListener("input", updateProjectStatus);
+document.querySelector("#projectName").addEventListener("input", () => updateProjectStatus("Project name updated"));
+document.querySelector(".brand").addEventListener("click", (event) => {
+  event.preventDefault();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 document.querySelector("#newProjectButton").addEventListener("click", resetProject);
 document.querySelector("#exportButton").addEventListener("click", () => {
   document.querySelector("#exportProgressWrap").hidden = true;
